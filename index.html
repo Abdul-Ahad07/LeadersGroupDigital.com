@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leaders Group Digital | We Build Digital Leaders</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">LEADERS <span>GROUP</span><small>DIGITAL</small></div>
+  <div class="header-right">
+    <a href="#contact" class="btn">Get Started</a>
+    <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+<div class="side-menu" id="sideMenu">
+  <button class="close" id="closeBtn">✕</button>
+  <h3>LEADERS GROUP</h3>
+  <p>Digital Agency • Pakistan • USA</p>
+  <a href="#" class="menu-link">🏠 Home</a>
+  <a href="#services" class="menu-link">⚙️ Services</a>
+  <a href="#work" class="menu-link">💼 Our Work</a>
+  <a href="#team" class="menu-link">👥 Our Team</a>
+  <a href="#contact" class="menu-link">📞 Contact</a>
+  <a href="#contact" class="menu-link">💬 WhatsApp</a>
+</div>
+
+<section class="hero">
+  <div class="hero-left fade-up">
+    <span class="badge">● AVAILABLE FOR NEW PROJECTS</span>
+    <h1>We Build <span>Digital Leaders.</span><br>Not Just Websites.</h1>
+    <p>Leaders Group Digital is a full-service digital agency. From Medical Billing to AI Development, we help businesses in Pakistan & USA grow faster, smarter and bigger.</p>
+    <a href="#services" class="btn">Explore Services →</a>
+    <p class="trust">⭐ Trusted by Growing Businesses | Pakistan • USA</p>
+  </div>
+  <div class="hero-img fade-up">
+    <h2>🚀 100+ Projects</h2>
+    <p style="color:#ccc">Delivered Worldwide</p>
+    <div class="focus-box"><b>🔥 This Week's Focus</b><br><span>AI Automation + Medical Billing Solutions for US Clients</span></div>
+  </div>
+</section>
+
+<section class="section" id="services"><h2>What We Do</h2><p class="sub">Heavy skills. Real results. No cheap work.</p><div class="grid" id="servicesGrid"><p>Loading services...</p></div></section>
+<section class="section" id="work" style="background:white"><h2>Our Work</h2><p class="sub">Selected projects by Leaders Group Digital.</p><div class="grid" id="workGrid"><p>Loading work...</p></div></section>
+<section class="section" id="team"><h2>Meet The Leaders</h2><p class="sub">3 Leaders. One Vision.</p><div class="grid" id="teamGrid"><p>Loading team...</p></div></section>
+
+<section class="section" id="contact">
+  <div class="contact-box fade-up">
+    <div><h2 style="color:#fff">Let's Build Something Big</h2><p style="color:#ccc;margin-top:8px">Message us now. A leader will reply to you.</p><p style="color:#ccc;margin-top:8px" id="emailText">info@leadersgroupdigital.com</p></div>
+    <div><a href="#" class="btn" id="waBtn">Chat on WhatsApp →</a><br><br><a href="mailto:info@leadersgroupdigital.com" id="emailLink" style="color:#fff">info@leadersgroupdigital.com</a></div>
+  </div>
+</section>
+<footer>© 2026 Leaders Group Digital - All Rights Reserved | Pakistan • USA</footer>
+
+<script src="script.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, getDoc, collection, getDocs } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAiOsae5B6H26bIfe_jLGzx--CoEU2gXvI",
+  authDomain: "leaders-group-digital-agency.firebaseapp.com",
+  projectId: "leaders-group-digital-agency",
+  storageBucket: "leaders-group-digital-agency.firebasestorage.app",
+  messagingSenderId: "1053379003937",
+  appId: "1:1053379003937:web:380653f1639eb5ab178560"
+};
+try{
+const app = initializeApp(firebaseConfig); const db = getFirestore(app);
+async function loadAll(){
+  let dutyNumber = "";
+  try{ const dSnap = await getDoc(doc(db,"settings","duty")); if(dSnap.exists()) dutyNumber = dSnap.data().number || ""; }catch(e){}
+  document.getElementById('waBtn').href = "https://wa.me/" + (dutyNumber ? dutyNumber.replace(/[^0-9]/g,"") : "923000000000");
+  const cSnap = await getDoc(doc(db,"settings","contact"));
+  if(cSnap.exists()){ const c=cSnap.data(); if(c.email){ document.getElementById('emailText').innerText=c.email; document.getElementById('emailLink').innerText=c.email; document.getElementById('emailLink').href="mailto:"+c.email; } }
+  const sSnap = await getDocs(collection(db,"services")); let sHtml=""; sSnap.forEach(d=>{ const s=d.data(); sHtml+=`<div class="card fade-up"><div class="icon">${s.icon||"⭐"}</div><h3>${s.title}</h3><p>${s.desc||""}</p></div>`; });
+  if(sHtml) document.getElementById('servicesGrid').innerHTML=sHtml;
+  const tSnap = await getDocs(collection(db,"team")); let tHtml=""; tSnap.forEach(d=>{ const m=d.data(); tHtml+=`<div class="card team-card fade-up"><img src="${m.image||"https://via.placeholder.com/150"}"><h3>${m.name}</h3><p>${m.number||""}</p></div>`; });
+  if(tHtml) document.getElementById('teamGrid').innerHTML=tHtml;
+  const wSnap = await getDocs(collection(db,"portfolio")); let wHtml=""; wSnap.forEach(d=>{ const w=d.data(); wHtml+=`<div class="card fade-up"><h3>${w.title}</h3><p>${w.desc||""}</p><br><span class="badge2">${w.category||""}</span></div>`; });
+  document.getElementById('workGrid').innerHTML = wHtml || "<p>No work added yet.</p>";
+}
+loadAll();
+}catch(e){ console.log("Firebase not configured yet"); }
+</script>
+</body>
+</html>
