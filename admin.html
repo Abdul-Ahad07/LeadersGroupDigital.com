@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin Panel - Leaders Group Digital</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="logo">LEADERS <span>GROUP</span><small>DIGITAL</small></div>
+  <div class="header-right">
+    <a href="index.html" class="view-btn">🌐 View Website</a>
+    <button class="hamburger" id="hamburgerBtn"><span></span><span></span><span></span></button>
+  </div>
+</header>
+
+<div class="overlay" id="overlay"></div>
+<div class="side-menu" id="sideMenu">
+  <button class="close" id="closeBtn">✕</button>
+  <h3>ADMIN PANEL</h3>
+  <p>Leaders Group Digital • Private</p>
+  <a href="index.html" class="menu-link">🌐 View Website</a>
+  <a href="#" class="menu-link" data-tab="duty">🟢 On Duty Control</a>
+  <a href="#" class="menu-link" data-tab="services">⚙️ Services</a>
+  <a href="#" class="menu-link" data-tab="team">👥 Team</a>
+  <a href="#" class="menu-link" data-tab="portfolio">💼 Portfolio</a>
+  <a href="#" class="menu-link" data-tab="contact">📞 Contact & Socials</a>
+  <a href="#" class="menu-link logout-link" id="logoutLink">🚪 Logout</a>
+</div>
+
+<div class="wrap">
+  <div class="card login-card" id="loginCard">
+    <div class="login-icon">🔐</div>
+    <h2>Admin Login</h2>
+    <p>Only Leaders can login. This area is private.</p>
+    <label>Admin Email</label><input type="email" id="loginEmail" placeholder="Enter Admin Email">
+    <label>Password</label><input type="password" id="loginPass" placeholder="Enter Password">
+    <button class="btn" id="loginBtn">Login to Dashboard</button>
+    <p id="loginError" class="error"></p>
+    <p class="note">Login with the email you created in Firebase Authentication.</p>
+  </div>
+
+  <div id="dashboard" class="hidden">
+    <div class="tab-btns">
+      <button class="active" data-tab-btn="duty">On Duty</button>
+      <button data-tab-btn="services">Services</button>
+      <button data-tab-btn="team">Team</button>
+      <button data-tab-btn="portfolio">Portfolio</button>
+      <button data-tab-btn="contact">Contact</button>
+    </div>
+
+    <div id="tab-duty">
+      <div class="duty-box">
+        <p class="duty-label">CURRENTLY ON DUTY - PRIVATE</p>
+        <h3 id="currentDuty">Loading...</h3>
+        <p id="currentDutyNum"></p>
+        <p id="currentDutyTime"></p>
+        <span class="private-badge">🔒 Private - Not Shown on Website</span>
+      </div>
+      <div class="card">
+        <h2>Change Duty</h2>
+        <p>Website will NOT show name or time. Only WhatsApp will secretly go to this person.</p>
+        <label>Select Leader On Duty</label><select id="dutySelect"></select>
+        <label>WhatsApp Number</label><input type="text" id="dutyNumber" placeholder="+92 300 1234567">
+        <label>Shift Time - Pakistan Time (Private)</label>
+        <div class="row"><div><label class="small-label">Start Time</label><input type="time" id="dutyStart"></div><div><label class="small-label">End Time</label><input type="time" id="dutyEnd"></div></div>
+        <button class="btn btn-green" id="saveDutyBtn">Update Duty - Private</button>
+      </div>
+    </div>
+
+    <div id="tab-services" class="hidden">
+      <div class="card"><h2>Add New Service</h2><p>Add a service. It will show on Home Page.</p><div class="row"><input id="sIcon" placeholder="Icon e.g. 🏥"><input id="sTitle" placeholder="Service Name"></div><textarea id="sDesc" placeholder="Service Description"></textarea><button class="btn" id="addServiceBtn">Add Service</button></div>
+      <div class="card"><h2>All Services</h2><div id="serviceList"><p>Loading...</p></div></div>
+    </div>
+
+    <div id="tab-team" class="hidden">
+      <div class="card"><h2>Add Team Member</h2><p>Only Name and Number. No Role.</p><input id="tName" placeholder="Full Name"><input id="tNumber" placeholder="WhatsApp Number"><input id="tImage" placeholder="Photo Link - Optional"><button class="btn" id="addMemberBtn">Add Member</button></div>
+      <div class="card"><h2>All Team Members</h2><div id="teamList"><p>Loading...</p></div></div>
+    </div>
+
+    <div id="tab-portfolio" class="hidden">
+      <div class="card"><h2>Add Portfolio Work</h2><input id="pTitle" placeholder="Project Title"><input id="pCategory" placeholder="Category e.g. Medical Billing"><textarea id="pDesc" placeholder="Project Description"></textarea><button class="btn" id="addPortfolioBtn">Add Work</button></div>
+      <div class="card"><h2>All Portfolio</h2><div id="portfolioList"><p>Loading...</p></div></div>
+    </div>
+
+    <div id="tab-contact" class="hidden">
+      <div class="card"><h2>Contact & Socials</h2><p>Change business email and social links.</p>
+      <label>Business Email</label><input id="cEmail" placeholder="info@leadersgroupdigital.com">
+      <label>Instagram</label><input id="cInsta" placeholder="Instagram Link">
+      <label>Facebook</label><input id="cFacebook" placeholder="Facebook Link">
+      <label>LinkedIn</label><input id="cLinkedin" placeholder="LinkedIn Link">
+      <label>TikTok</label><input id="cTiktok" placeholder="TikTok Link">
+      <label>YouTube</label><input id="cYoutube" placeholder="YouTube Link">
+      <button class="btn" id="saveContactBtn">Save Contact Info</button><p id="contactSaved" class="success">Saved Successfully!</p></div>
+    </div>
+
+    <a href="index.html" class="btn btn-white">🌐 Go To Website</a>
+    <button class="btn btn-red" id="logoutBtn" style="margin-top:10px">Logout</button>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getFirestore, doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
+const firebaseConfig = {
+  apiKey: "AIzaSyAiOsae5B6H26bIfe_jLGzx--CoEU2gXvI",
+  authDomain: "leaders-group-digital-agency.firebaseapp.com",
+  projectId: "leaders-group-digital-agency",
+  storageBucket: "leaders-group-digital-agency.firebasestorage.app",
+  messagingSenderId: "1053379003937",
+  appId: "1:1053379003937:web:380653f1639eb5ab178560"
+};
+const app = initializeApp(firebaseConfig); const db = getFirestore(app); const auth = getAuth(app);
+document.getElementById('loginBtn').onclick = async()=>{ try{ await signInWithEmailAndPassword(auth, document.getElementById('loginEmail').value, document.getElementById('loginPass').value); }catch(e){ const el=document.getElementById('loginError'); el.style.display="block"; el.innerText=e.message; } };
+async function doLogout(){ await signOut(auth); location.reload(); }
+document.getElementById('logoutBtn').onclick = doLogout;
+document.getElementById('logoutLink').onclick = (e)=>{ e.preventDefault(); doLogout(); };
+onAuthStateChanged(auth, async(user)=>{ if(user){ document.getElementById('loginCard').classList.add('hidden'); document.getElementById('dashboard').classList.remove('hidden'); loadAdmin(); } });
+async function loadAdmin(){
+  const dutySnap = await getDoc(doc(db,"settings","duty"));
+  if(dutySnap.exists()){ const d=dutySnap.data(); document.getElementById('currentDuty').innerText=d.name||""; document.getElementById('currentDutyNum').innerText="WhatsApp: "+(d.number||""); document.getElementById('currentDutyTime').innerText="Time: "+(d.start||"")+" - "+(d.end||"")+" (Pakistan Time)"; }
+  const teamSnap = await getDocs(collection(db,"team")); const sel=document.getElementById('dutySelect'); sel.innerHTML=""; let teamHtml="";
+  teamSnap.forEach(s=>{ const m=s.data(); sel.innerHTML+=`<option value="${m.name}" data-number="${m.number||""}">${m.name}</option>`; teamHtml+=`<div class="item"><div><b>${m.name}</b><br><small>${m.number||""}</small></div><button class="small-btn del" onclick="window.delDoc('team','${s.id}')">Delete</button></div>`; });
+  document.getElementById('teamList').innerHTML=teamHtml||"<p>No members yet.</p>";
+  const sSnap = await getDocs(collection(db,"services")); let sHtml=""; sSnap.forEach(s=>{ const v=s.data(); sHtml+=`<div class="item"><div><b>${v.icon||""} ${v.title}</b><br><small>${v.desc||""}</small></div><button class="small-btn del" onclick="window.delDoc('services','${s.id}')">Delete</button></div>`; });
+  document.getElementById('serviceList').innerHTML=sHtml||"<p>No services yet.</p>";
+  const pSnap = await getDocs(collection(db,"portfolio")); let pHtml=""; pSnap.forEach(s=>{ const v=s.data(); pHtml+=`<div class="item"><div><b>${v.title}</b><br><small>${v.category||""} - ${v.desc||""}</small></div><button class="small-btn del" onclick="window.delDoc('portfolio','${s.id}')">Delete</button></div>`; });
+  document.getElementById('portfolioList').innerHTML=pHtml||"<p>No work yet.</p>";
+  const cSnap = await getDoc(doc(db,"settings","contact"));
+  if(cSnap.exists()){ const c=cSnap.data(); document.getElementById('cEmail').value=c.email||""; document.getElementById('cInsta').value=c.instagram||""; document.getElementById('cFacebook').value=c.facebook||""; document.getElementById('cLinkedin').value=c.linkedin||""; document.getElementById('cTiktok').value=c.tiktok||""; document.getElementById('cYoutube').value=c.youtube||""; }
+}
+window.delDoc = async(col,id)=>{ await deleteDoc(doc(db,col,id)); loadAdmin(); };
+document.getElementById('saveDutyBtn').onclick = async()=>{ const sel=document.getElementById('dutySelect'); const name=sel.value; const number=document.getElementById('dutyNumber').value || sel.options[sel.selectedIndex]?.dataset.number || ""; await setDoc(doc(db,"settings","duty"),{name,number,start:document.getElementById('dutyStart').value,end:document.getElementById('dutyEnd').value}); alert("Duty Updated - Private!"); loadAdmin(); };
+document.getElementById('addServiceBtn').onclick = async()=>{ const t=document.getElementById('sTitle').value; if(!t) return alert("Enter Service Name"); await addDoc(collection(db,"services"),{icon:document.getElementById('sIcon').value||"⭐",title:t,desc:document.getElementById('sDesc').value||""}); alert("Service Added!"); loadAdmin(); };
+document.getElementById('addMemberBtn').onclick = async()=>{ const n=document.getElementById('tName').value; if(!n) return alert("Enter Name"); await addDoc(collection(db,"team"),{name:n,number:document.getElementById('tNumber').value||"",image:document.getElementById('tImage').value||""}); alert("Member Added!"); loadAdmin(); };
+document.getElementById('addPortfolioBtn').onclick = async()=>{ const t=document.getElementById('pTitle').value; if(!t) return alert("Enter Title"); await addDoc(collection(db,"portfolio"),{title:t,category:document.getElementById('pCategory').value||"",desc:document.getElementById('pDesc').value||""}); alert("Work Added!"); loadAdmin(); };
+document.getElementById('saveContactBtn').onclick = async()=>{ await setDoc(doc(db,"settings","contact"),{email:document.getElementById('cEmail').value,instagram:document.getElementById('cInsta').value,facebook:document.getElementById('cFacebook').value,linkedin:document.getElementById('cLinkedin').value,tiktok:document.getElementById('cTiktok').value,youtube:document.getElementById('cYoutube').value}); document.getElementById('contactSaved').style.display="block"; setTimeout(()=>document.getElementById('contactSaved').style.display="none",2000); };
+</script>
+</body>
+</html>
